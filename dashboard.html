@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Dashboard</h2>
+
+<h3>Create Event</h3>
+<input id="title" placeholder="Title"><br>
+<input id="date" type="date"><br>
+<input id="location" placeholder="Location"><br>
+<textarea id="desc"></textarea><br>
+
+<button onclick="createEvent()">Create</button>
+
+<h3>Events</h3>
+<div id="events"></div>
+
+<script>
+let user_id = 1;
+
+function createEvent() {
+  fetch("create_event.php", {
+    method: "POST",
+    body: new URLSearchParams({
+      title: title.value,
+      date: date.value,
+      location: location.value,
+      description: desc.value,
+      organizer_id: user_id
+    })
+  }).then(res => res.text()).then(alert);
+}
+
+function loadEvents() {
+  fetch("get_events.php")
+    .then(res => res.json())
+    .then(data => {
+      events.innerHTML = data.map(e =>
+        `<p>${e.title} <button onclick="join(${e.event_id})">Join</button></p>`
+      ).join("");
+    });
+}
+
+function join(id) {
+  fetch("register_event.php", {
+    method: "POST",
+    body: new URLSearchParams({
+      user_id: user_id,
+      event_id: id
+    })
+  }).then(res => res.text()).then(alert);
+}
+
+loadEvents();
+</script>
+
+</body>
+</html>
